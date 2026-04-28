@@ -2,14 +2,17 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Main {
+
     public static void main(String[] args) {
 
-        List<Processos> lista = new ArrayList<>();
+        List<Processos> processos = new ArrayList<>();
 
-        lista.add(new Processos("T1", 2, 5, 0));
-        lista.add(new Processos("T2", 1, 3, 0));
+        processos.add(new Processos("P1_LOOP", 6, 10, 0));
+        processos.add(new Processos("P2_LOOP", 4, 7, 0));
+        processos.add(new Processos("P3_LOOP", 2, 5, 0));
 
-        EscalonadorEDF esc = new EscalonadorEDF(lista);
-        esc.executar(20);
+        Core core = new Core(processos);
+
+        core.run();
     }
 }
