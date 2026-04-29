@@ -12,6 +12,12 @@ public class Processos {
     int tempoBloqueado;
     boolean perdeuDeadline;
 
+    // estado da VM (cada processo tem o seu)
+    Programa programa;
+    int acc;
+    int pc;
+    java.util.HashMap<String, Integer> dados;
+
     public Processos(String nome, int unidades_CPU, int periodo, int inicio) {
         this.nome = nome;
         this.unidades_CPU = unidades_CPU;
@@ -24,12 +30,27 @@ public class Processos {
         this.estado = EstadoProcessoEnum.PRONTO;
     }
 
+    public Processos(String nome, int unidades_CPU, int periodo, int inicio, Programa programa) {
+        this(nome, unidades_CPU, periodo, inicio);
+        this.programa = programa;
+        this.acc = 0;
+        this.pc = 0;
+        this.dados = new java.util.HashMap<>(programa.dados);   // cópia das variáveis
+    }
+
     public void ativar(int tempoAtual) {
         tempoRestante = unidades_CPU;
         deadline = tempoAtual + periodo;
         proximaAtivacao = tempoAtual + periodo;
         estado = EstadoProcessoEnum.PRONTO;
         perdeuDeadline = false;
+
+        // nova instância da tarefa periódica: reseta o estado da VM
+        if (programa != null) {
+            acc = 0;
+            pc = 0;
+            dados = new java.util.HashMap<>(programa.dados);
+        }
     }
 
     public boolean terminou() {
@@ -40,9 +61,12 @@ public class Processos {
         return estado == EstadoProcessoEnum.PRONTO;
     }
 
+    private static final java.util.Random rand = new java.util.Random();
+
     public void bloquear(int tempoAtual) {
         estado = EstadoProcessoEnum.BLOQUEADO;
-        desbloqueiaEm = tempoAtual + 2; // ou random 1-3
+        int duracao = 1 + rand.nextInt(3);   // 1, 2 ou 3
+        desbloqueiaEm = tempoAtual + duracao;
     }
 
     public void verificarDesbloqueio(int tempoAtual) {
