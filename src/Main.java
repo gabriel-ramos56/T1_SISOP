@@ -2,14 +2,17 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Main {
-    public static void main(String[] args) {
 
-        List<Processos> lista = new ArrayList<>();
+    public static void main(String[] args) throws Exception {
 
-        lista.add(new Processos("T1", 2, 5, 0));
-        lista.add(new Processos("T2", 1, 3, 0));
+        int sch_pol = 1;   // política de escalonamento (EDF)
 
-        EscalonadorEDF esc = new EscalonadorEDF(lista);
-        esc.executar(20);
+        Programa prog1 = Parser.carregar("../../exemplos_extraidos/prog1.txt");
+
+        List<Processos> processos = new ArrayList<>();
+        processos.add(new Processos("T1", 6, 10, 0, prog1));
+
+        Core core = new Core(processos);
+        core.run();
     }
 }
