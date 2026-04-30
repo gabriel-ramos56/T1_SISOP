@@ -4,7 +4,7 @@ import java.util.List;
 
 public class EscalonadorEDF {
 
-    private final Integer FIRST_PCB_PRONTO = 0;
+    //private final Integer FIRST_PCB_PRONTO = 0;
 
     List<Processos> processos;
 

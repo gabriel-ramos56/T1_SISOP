@@ -1,4 +1,4 @@
-Como usar:
+Manual
 
 1. Editar este arquivo para configurar a simulação:
 src/Arquivos/simulacao.txt
