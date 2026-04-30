@@ -15,7 +15,7 @@ public class Core {
 
     public void run() {
 
-        System.out.println("=== Início da simulação ===");
+        System.out.println("=== Início da processo ===");
 
         while (!acabou()) {
 
@@ -46,18 +46,20 @@ public class Core {
                 }
 
                 if (resultadoVm == ResultadoVm.FIM_CICLO) {
-                    processo.ativar(tempo);
+                    processo.setEstado(EstadoProcessoEnum.BLOQUEADO);
+                    processo.desbloqueiaEm = processo.getProximaAtivacao();
+
                     System.out.println("t=" + tempo + ":   " + processo.nome
-                            + " FIM_CICLO (reativado, deadline=" + processo.deadline + ")");
+                            + " FIM_CICLO, aguardando próxima ativação em t="
+                            + processo.desbloqueiaEm);
                 }
             } else {
-                System.out.println("t=" + tempo + ": CPU ociosa");
+                System.out.println("t=" + tempo + ": CPU livre (sem tarefas para executar)");
             }
-
             tempo++;
         }
 
-        System.out.println("=== Fim da simulação (t=" + tempo + ") ===");
+        System.out.println("=== Fim da processo (t=" + tempo + ") ===");
     }
 
     private void atualizarEstados() {

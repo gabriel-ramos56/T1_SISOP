@@ -7,11 +7,10 @@ public class Main {
 
         int sch_pol = 1;   // política de escalonamento (EDF)
 
-        Programa prog1 = Parser.carregar("../../exemplos_extraidos/prog1.txt");
+        Programa prog1 = Parser.carregar("src/Arquivos/prog1.txt");
 
         List<Processos> processos = new ArrayList<>();
-        processos.add(new Processos("T1", 6, 10, 0, prog1));
-
+        processos.add(new Processos("Processo 1", 30, 100, 0, prog1));
         Core core = new Core(processos);
         core.run();
     }
