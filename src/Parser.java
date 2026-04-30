@@ -6,7 +6,6 @@ import java.util.List;
 
 public class Parser {
 
-
     public static Programa carregar(String caminho) throws IOException {
 
         Programa prog = new Programa();
@@ -22,14 +21,11 @@ public class Parser {
             String trimmed = linha.trim();
             if (trimmed.isEmpty()) continue;
 
-            // separa por espaços e tabs
             String[] tokens = trimmed.split("\\s+");
 
-            // tira comentários iniciados por '#'
             tokens = removerComentarios(tokens);
             if (tokens.length == 0) continue;
 
-            // marcadores de bloco (.code / .endcode / .data / .enddata)
             String primeiro = tokens[0].toLowerCase();
 
             if (primeiro.equals(".code"))    { lendoCodigo = true;  lendoDados  = false; continue; }
@@ -48,9 +44,6 @@ public class Parser {
         return prog;
     }
 
-    // '#' sozinho como token = início de comentário
-    // '#1' ou '#-2' = operando imediato (mantém)
-    // '#texto' = início de comentário também (corta a partir dali)
     static String[] removerComentarios(String[] tokens) {
 
         List<String> resultado = new ArrayList<>();
@@ -61,9 +54,9 @@ public class Parser {
 
             if (t.startsWith("#") && t.length() > 1) {
                 if (ehNumero(t.substring(1))) {
-                    resultado.add(t);   // imediato, mantém
+                    resultado.add(t);
                 } else {
-                    break;              // comentário tipo "#alguma coisa"
+                    break;
                 }
             } else {
                 resultado.add(t);
@@ -77,15 +70,13 @@ public class Parser {
 
         int i = 0;
 
-        // label opcional no início da linha (ex: "loop:" ou "ponto1: SUB #1")
         if (tokens[i].endsWith(":")) {
             String nomeLabel = tokens[i].substring(0, tokens[i].length() - 1);
             prog.labels.put(nomeLabel, prog.codigo.size());
             i++;
-            if (i >= tokens.length) return;     // linha só com label
+            if (i >= tokens.length) return;
         }
 
-        // mnemônico (sempre em maiúscula internamente)
         String mnemonico = tokens[i].toUpperCase();
         i++;
 
@@ -95,7 +86,7 @@ public class Parser {
         if (i < tokens.length) {
             String op = tokens[i];
             if (op.startsWith("#")) {
-                operando = op.substring(1);     // tira o '#'
+                operando = op.substring(1);
                 imediato = true;
             } else {
                 operando = op;
@@ -107,7 +98,6 @@ public class Parser {
 
     static void lerLinhaDados(String[] tokens, Programa prog) {
 
-        // formato: nome valor
         if (tokens.length < 2) return;
 
         String nome = tokens[0];

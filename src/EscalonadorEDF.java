@@ -18,7 +18,6 @@ public class EscalonadorEDF {
 
         List<Processos> prontos = new ArrayList<>();
 
-        // pega processos prontos no tempo atual
         for (Processos p : processos) {
             if (tempo == p.getProximaAtivacao() && p.getEstado() != EstadoProcessoEnum.FINALIZADO) {
                 prontos.add(p);
@@ -33,7 +32,6 @@ public class EscalonadorEDF {
             return null;
         }
 
-        // PEGA O PROCESSO COM MENOR DEADLINE AQUI :D <3
         prontos.sort(Comparator.comparingInt(Processos::getDeadline));
 
         return prontos.get(0);

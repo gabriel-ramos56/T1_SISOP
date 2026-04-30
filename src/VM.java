@@ -2,9 +2,6 @@ import java.util.Scanner;
 
 public class VM {
 
-    // MAQUINA QUE EXECUTA O ASSEMBLY (modo direto e imediato)
-
-
     private Scanner scanner = new Scanner(System.in);
 
     public ResultadoVm executarUmaInstrucao(Processos p) {
@@ -47,10 +44,8 @@ public class VM {
                 break;
         }
 
-        // toda instrução custa 1 unidade de tempo
         p.tempoRestante--;
 
-        // se não foi IO/HALT e o orçamento do período acabou -> FIM_CICLO
         if (resultado == ResultadoVm.OK && p.tempoRestante <= 0) {
             return ResultadoVm.FIM_CICLO;
         }
@@ -58,7 +53,6 @@ public class VM {
         return resultado;
     }
 
-    // resolve o operando: imediato (#valor) -> número; direto -> valor da variável
     private int valor(Instrucao ins, Processos p) {
         if (ins.imediato) return Integer.parseInt(ins.operando);
         return p.dados.get(ins.operando);

@@ -4,10 +4,9 @@ import java.util.List;
 
 public class Programa {
 
-
-    List<Instrucao> codigo;                  // lista de instruções na ordem do .code
-    HashMap<String, Integer> labels;         // nome do label -> índice no código
-    HashMap<String, Integer> dados;          // nome da variável -> valor atual
+    List<Instrucao> codigo;
+    HashMap<String, Integer> labels;
+    HashMap<String, Integer> dados;
 
     public Programa() {
         this.codigo = new ArrayList<>();
@@ -15,7 +14,6 @@ public class Programa {
         this.dados = new HashMap<>();
     }
 
-    // número de posições de memória ocupadas (instruções + variáveis)
     public int tamanho() {
         return codigo.size() + dados.size();
     }
