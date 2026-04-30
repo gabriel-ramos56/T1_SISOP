@@ -21,7 +21,6 @@ public class EscalonadorEDF {
         // pega processos prontos no tempo atual
         for (Processos p : processos) {
             if (tempo == p.getProximaAtivacao() && p.getEstado() != EstadoProcessoEnum.FINALIZADO) {
-                p.ativar(tempo);
                 prontos.add(p);
             }
 

@@ -39,17 +39,16 @@ public class Processos {
     }
 
     public void ativar(int tempoAtual) {
-        tempoRestante = unidades_CPU;
-        deadline = tempoAtual + periodo;
-        proximaAtivacao = tempoAtual + periodo;
-        estado = EstadoProcessoEnum.PRONTO;
-        perdeuDeadline = false;
+        this.tempoRestante = this.unidades_CPU;
+        this.deadline = tempoAtual + this.periodo;
+        this.proximaAtivacao = tempoAtual + this.periodo;
+        this.estado = EstadoProcessoEnum.PRONTO;
+        this.perdeuDeadline = false;
 
-        // nova instância da tarefa periódica: reseta o estado da VM
-        if (programa != null) {
-            acc = 0;
-            pc = 0;
-            dados = new java.util.HashMap<>(programa.dados);
+        if (this.programa != null) {
+            this.acc = 0;
+            this.pc = 0;
+            this.dados = new java.util.HashMap<>(this.programa.dados);
         }
     }
 
