@@ -1,0 +1,11 @@
+# Configuração das tarefas a serem escalonadas
+# Formato: nome  caminhoPrograma  Ci  Pi  arrivalTime
+#
+# nome           - identificador da tarefa
+# caminhoPrograma - caminho do .txt assembly
+# Ci             - tempo de computação (Worst Case)
+# Pi             - período (= deadline)
+# arrivalTime    - tique em que a tarefa começa
+
+T1  ../programas/loop.txt  4  10  0
+T2  ../programas/loop.txt  2   4  0

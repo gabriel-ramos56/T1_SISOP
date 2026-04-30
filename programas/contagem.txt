@@ -1,0 +1,14 @@
+.code
+  LOAD n
+loop:
+  SUB #1
+  STORE n
+  SYSCALL 1       # imprime valor atual
+  LOAD n
+  BRPOS loop      # se n > 0, volta
+  SYSCALL 0
+.endcode
+
+.data
+  n 3
+.enddata

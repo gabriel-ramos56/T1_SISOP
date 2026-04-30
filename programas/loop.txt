@@ -1,0 +1,11 @@
+.code
+inicio:
+  LOAD contador
+  ADD #1
+  STORE contador
+  BRANY inicio
+.endcode
+
+.data
+  contador 0
+.enddata

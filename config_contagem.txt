@@ -1,0 +1,4 @@
+# Roda contagem.txt (decrementa de 3 até 0, imprime, e dá HALT)
+# Mostra: SYSCALL 1, BRPOS, HALT funcionando
+
+CONT  ../programas/contagem.txt  10  20  0

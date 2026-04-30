@@ -1,0 +1,5 @@
+# Teste com tarefa que SEMPRE perde deadline (Ci > Pi)
+# Útil pra demonstrar a detecção de deadline missed.
+
+T_OK     ../programas/loop.txt   2  6  0
+T_FALHA  ../programas/loop.txt   5  3  0
