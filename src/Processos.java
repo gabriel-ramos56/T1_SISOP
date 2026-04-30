@@ -27,7 +27,7 @@ public class Processos {
         this.proximaAtivacao = inicio;
         this.deadline = inicio + periodo;
         this.tempoRestante = 0;
-        this.estado = EstadoProcessoEnum.PRONTO;
+        this.estado = EstadoProcessoEnum.DORMINDO;   // só vira PRONTO quando ativar
     }
 
     public Processos(String nome, int unidades_CPU, int periodo, int inicio, Programa programa) {

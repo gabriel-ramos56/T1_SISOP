@@ -9,6 +9,12 @@ public class VM {
 
     public ResultadoVm executarUmaInstrucao(Processos p) {
 
+        // proteção: se o pc passou do fim do código, trata como HALT implícito
+        if (p.pc < 0 || p.pc >= p.programa.codigo.size()) {
+            System.out.println("[" + p.nome + "] pc=" + p.pc + " fora do código, HALT implícito");
+            return ResultadoVm.HALT;
+        }
+
         Instrucao ins = p.programa.codigo.get(p.pc);
         ResultadoVm resultado = ResultadoVm.OK;
 

@@ -1,3 +1,4 @@
+import java.util.ArrayList;
 import java.util.List;
 
 public class Core {
@@ -7,19 +8,22 @@ public class Core {
     EscalonadorEDF escalonador;
     VM Vm;
 
+    // gantt[i] = nome de quem rodou no tique i ("." = ociosa)
+    List<String> gantt = new ArrayList<>();
+
     Core(  List<Processos> processos){
         this.processos = processos;
         this.escalonador = new EscalonadorEDF();
         this.Vm = new VM();
     }
 
-    public void run() {
+    public void run(int tempoMax) {
 
         System.out.println("=== Início da simulação ===");
 
-        while (!acabou()) {
+        while (!acabou(tempoMax)) {
 
-            // 1. atualizar processos (chegada / desbloqueio)
+            // 1. atualizar processos (chegada / desbloqueio / deadline)
             atualizarEstados();
 
             // 2. escolher processo
@@ -27,6 +31,8 @@ public class Core {
 
             // 3. executar 1 instrução
             if (processo != null && processo.getEstado() == EstadoProcessoEnum.PRONTO) {
+
+                gantt.add(processo.nome);
 
                 Instrucao ins = processo.programa.codigo.get(processo.pc);
                 System.out.println("t=" + tempo + ": " + processo.nome
@@ -46,11 +52,12 @@ public class Core {
                 }
 
                 if (resultadoVm == ResultadoVm.FIM_CICLO) {
-                    processo.ativar(tempo);
+                    processo.estado = EstadoProcessoEnum.DORMINDO;
                     System.out.println("t=" + tempo + ":   " + processo.nome
-                            + " FIM_CICLO (reativado, deadline=" + processo.deadline + ")");
+                            + " FIM_CICLO (dorme até t=" + processo.proximaAtivacao + ")");
                 }
             } else {
+                gantt.add(".");
                 System.out.println("t=" + tempo + ": CPU ociosa");
             }
 
@@ -58,6 +65,35 @@ public class Core {
         }
 
         System.out.println("=== Fim da simulação (t=" + tempo + ") ===");
+        imprimirGantt();
+    }
+
+    private void imprimirGantt() {
+
+        System.out.println();
+        System.out.println("=== Gantt ===");
+
+        // largura da coluna do nome (maior nome + ":")
+        int largura = 4;
+        for (Processos p : processos) {
+            if (p.nome.length() + 2 > largura) largura = p.nome.length() + 2;
+        }
+        String fmtNome = "%-" + largura + "s";
+
+        // cabeçalho com os tempos
+        System.out.print(String.format(fmtNome, ""));
+        for (int t = 0; t < gantt.size(); t++) {
+            System.out.print(String.format("%-3d", t));
+        }
+        System.out.println();
+
+        // uma linha por processo
+        for (Processos p : processos) {
+            System.out.print(String.format(fmtNome, p.nome + ":"));
+            for (String quem : gantt) {System.out.print(quem.equals(p.nome) ? "X  " : ".  ");
+            }
+            System.out.println();
+        }
     }
 
     private void atualizarEstados() {
@@ -76,7 +112,16 @@ public class Core {
                 }
             }
 
-            // 2. ativação periódica
+            // 2. deadline perdido (antes da reativação)
+            if (tempo >= p.deadline
+                    && p.getEstado() != EstadoProcessoEnum.DORMINDO
+                    && p.getEstado() != EstadoProcessoEnum.FINALIZADO
+                    && !p.perdeuDeadline) {
+                System.out.println("!! DEADLINE PERDIDO: " + p.nome + " em t=" + tempo);
+                p.perdeuDeadline = true;
+            }
+
+            // 3. ativação periódica
             if (tempo == p.getProximaAtivacao()
                     && p.getEstado() != EstadoProcessoEnum.BLOQUEADO) {
                 p.ativar(tempo);
@@ -91,8 +136,8 @@ public class Core {
         return ins.mnemonico + " " + (ins.imediato ? "#" : "") + ins.operando;
     }
 
-    private boolean acabou() {
-        if (tempo > 100) return true;
+    private boolean acabou(int tempoMax) {
+        if (tempo > tempoMax) return true;
         for (Processos p : processos) {
             if (p.getEstado() != EstadoProcessoEnum.FINALIZADO) return false;
         }
