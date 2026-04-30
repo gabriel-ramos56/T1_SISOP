@@ -12,7 +12,6 @@ public class Processos {
     int tempoBloqueado;
     boolean perdeuDeadline;
 
-    // estado da VM (cada processo tem o seu)
     Programa programa;
     int acc;
     int pc;
@@ -35,7 +34,7 @@ public class Processos {
         this.programa = programa;
         this.acc = 0;
         this.pc = 0;
-        this.dados = new java.util.HashMap<>(programa.dados);   // cópia das variáveis
+        this.dados = new java.util.HashMap<>(programa.dados);
     }
 
     public void ativar(int tempoAtual) {
@@ -64,7 +63,7 @@ public class Processos {
 
     public void bloquear(int tempoAtual) {
         estado = EstadoProcessoEnum.BLOQUEADO;
-        int duracao = 1 + rand.nextInt(3);   // 1, 2 ou 3
+        int duracao = 1 + rand.nextInt(3);
         desbloqueiaEm = tempoAtual + duracao;
     }
 
@@ -74,8 +73,11 @@ public class Processos {
         }
     }
 
-//    -----------------------------------------------------------------------------------
-
+    public boolean aguardandoProximaAtivacao(int tempoAtual) {
+        return estado == EstadoProcessoEnum.BLOQUEADO
+                && tempoRestante <= 0
+                && tempoAtual < proximaAtivacao;
+    }
 
     public String getNome() {
         return nome;

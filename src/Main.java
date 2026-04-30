@@ -4,14 +4,16 @@ import java.util.List;
 public class Main {
 
     public static void main(String[] args) throws Exception {
-
-        int sch_pol = 1;   // política de escalonamento (EDF)
-
-        Programa prog1 = Parser.carregar("src/Arquivos/prog1.txt");
-
+        String arquivoConfig = args.length > 0 ? args[0] : "src/Arquivos/simulacao.txt";
+        ConfigSimulacao config = ConfigSimulacao.carregar(arquivoConfig);
         List<Processos> processos = new ArrayList<>();
-        processos.add(new Processos("Processo 1", 30, 100, 0, prog1));
-        Core core = new Core(processos);
+
+        for (ConfigSimulacao.ItemProcesso item : config.processos) {
+            Programa programa = Parser.carregar(item.arquivoPrograma);
+            processos.add(new Processos(item.nome, item.ci, item.periodo, item.inicio, programa));
+        }
+
+        Core core = new Core(processos, config.tempoTotal);
         core.run();
     }
 }

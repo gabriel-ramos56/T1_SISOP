@@ -1,16 +1,30 @@
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 public class Core {
 
     Integer tempo = 0;
+    int tempoTotalSimulacao;
     List<Processos> processos;
     EscalonadorEDF escalonador;
     VM Vm;
+    Map<String, StringBuilder> ganttPorProcesso;
+    StringBuilder ganttCpu;
+    List<String> deadlinesPerdidos;
 
-    Core(  List<Processos> processos){
+    Core(List<Processos> processos, int tempoTotalSimulacao) {
         this.processos = processos;
+        this.tempoTotalSimulacao = tempoTotalSimulacao;
         this.escalonador = new EscalonadorEDF();
         this.Vm = new VM();
+        this.ganttPorProcesso = new LinkedHashMap<>();
+        this.ganttCpu = new StringBuilder();
+        this.deadlinesPerdidos = new ArrayList<>();
+        for (Processos p : processos) {
+            this.ganttPorProcesso.put(p.getNome(), new StringBuilder());
+        }
     }
 
     public void run() {
@@ -19,39 +33,41 @@ public class Core {
 
         while (!acabou()) {
 
-            // 1. atualizar processos (chegada / desbloqueio)
             atualizarEstados();
 
-            // 2. escolher processo
             Processos processo = escalonador.run(processos, tempo);
-
-            // 3. executar 1 instrução
+            Processos processoSelecionado = null;
             if (processo != null && processo.getEstado() == EstadoProcessoEnum.PRONTO) {
+                processoSelecionado = processo;
+            }
+            registrarTickGantt(processoSelecionado);
 
-                Instrucao ins = processo.programa.codigo.get(processo.pc);
-                System.out.println("t=" + tempo + ": " + processo.nome
-                        + " executa pc=" + processo.pc + " " + descrever(ins));
+            if (processoSelecionado != null) {
 
-                ResultadoVm resultadoVm = Vm.executarUmaInstrucao(processo);
+                Instrucao ins = processoSelecionado.programa.codigo.get(processoSelecionado.pc);
+                System.out.println("t=" + tempo + ": " + processoSelecionado.nome
+                        + " executa pc=" + processoSelecionado.pc + " " + descrever(ins));
+
+                ResultadoVm resultadoVm = Vm.executarUmaInstrucao(processoSelecionado);
 
                 if (resultadoVm == ResultadoVm.IO) {
-                    processo.bloquear(tempo);
-                    System.out.println("t=" + tempo + ":   " + processo.nome
-                            + " BLOQUEADO até t=" + processo.desbloqueiaEm);
+                    processoSelecionado.bloquear(tempo);
+                    System.out.println("t=" + tempo + ":   " + processoSelecionado.nome
+                            + " BLOQUEADO até t=" + processoSelecionado.desbloqueiaEm);
                 }
 
                 if (resultadoVm == ResultadoVm.HALT) {
-                    processo.estado = EstadoProcessoEnum.FINALIZADO;
-                    System.out.println("t=" + tempo + ":   " + processo.nome + " FINALIZADO");
+                    processoSelecionado.estado = EstadoProcessoEnum.FINALIZADO;
+                    System.out.println("t=" + tempo + ":   " + processoSelecionado.nome + " FINALIZADO");
                 }
 
                 if (resultadoVm == ResultadoVm.FIM_CICLO) {
-                    processo.setEstado(EstadoProcessoEnum.BLOQUEADO);
-                    processo.desbloqueiaEm = processo.getProximaAtivacao();
+                    processoSelecionado.setEstado(EstadoProcessoEnum.BLOQUEADO);
+                    processoSelecionado.desbloqueiaEm = processoSelecionado.getProximaAtivacao();
 
-                    System.out.println("t=" + tempo + ":   " + processo.nome
+                    System.out.println("t=" + tempo + ":   " + processoSelecionado.nome
                             + " FIM_CICLO, aguardando próxima ativação em t="
-                            + processo.desbloqueiaEm);
+                            + processoSelecionado.desbloqueiaEm);
                 }
             } else {
                 System.out.println("t=" + tempo + ": CPU livre (sem tarefas para executar)");
@@ -60,6 +76,7 @@ public class Core {
         }
 
         System.out.println("=== Fim da processo (t=" + tempo + ") ===");
+        imprimirRelatorioFinal();
     }
 
     private void atualizarEstados() {
@@ -68,7 +85,6 @@ public class Core {
 
             if (p.getEstado() == EstadoProcessoEnum.FINALIZADO) continue;
 
-            // 1. desbloqueio de IO
             if (p.getEstado() == EstadoProcessoEnum.BLOQUEADO) {
                 EstadoProcessoEnum antes = p.getEstado();
                 p.verificarDesbloqueio(tempo);
@@ -78,9 +94,16 @@ public class Core {
                 }
             }
 
-            // 2. ativação periódica
-            if (tempo == p.getProximaAtivacao()
+            if (tempo >= p.getProximaAtivacao()
                     && p.getEstado() != EstadoProcessoEnum.BLOQUEADO) {
+                if (p.getTempoRestante() > 0 && p.getEstado() != EstadoProcessoEnum.FINALIZADO) {
+                    p.perdeuDeadline = true;
+                    String msg = "t=" + tempo + ": DEADLINE PERDIDO -> "
+                            + p.nome + " (deadline=" + p.deadline
+                            + ", restante=" + p.getTempoRestante() + ")";
+                    deadlinesPerdidos.add(msg);
+                    System.out.println(msg);
+                }
                 p.ativar(tempo);
                 System.out.println("t=" + tempo + ": " + p.nome
                         + " ATIVADO (deadline=" + p.deadline + ")");
@@ -94,10 +117,57 @@ public class Core {
     }
 
     private boolean acabou() {
-        if (tempo > 100) return true;
+        if (tempo >= tempoTotalSimulacao) return true;
         for (Processos p : processos) {
             if (p.getEstado() != EstadoProcessoEnum.FINALIZADO) return false;
         }
         return true;
+    }
+
+    private void registrarTickGantt(Processos processoSelecionado) {
+        for (Processos p : processos) {
+            char marca = simboloEstado(p, processoSelecionado);
+            ganttPorProcesso.get(p.getNome()).append(marca);
+        }
+        ganttCpu.append(processoSelecionado == null ? 'i' : '#');
+    }
+
+    private char simboloEstado(Processos p, Processos processoSelecionado) {
+        if (processoSelecionado != null && processoSelecionado == p) {
+            return '#';
+        }
+        if (p.getEstado() == EstadoProcessoEnum.PRONTO) {
+            return '.';
+        }
+        if (p.getEstado() == EstadoProcessoEnum.BLOQUEADO) {
+            if (p.aguardandoProximaAtivacao(tempo)) {
+                return '-';
+            }
+            return 'B';
+        }
+        if (p.getEstado() == EstadoProcessoEnum.FINALIZADO) {
+            return '_';
+        }
+        return '_';
+    }
+
+    private void imprimirRelatorioFinal() {
+        System.out.println();
+        System.out.println("=== Gantt Consolidado ===");
+        for (Processos p : processos) {
+            String linha = ganttPorProcesso.get(p.getNome()).toString();
+            System.out.println(p.getNome() + ": " + linha);
+        }
+        System.out.println("CPU: " + ganttCpu);
+
+        System.out.println();
+        System.out.println("=== Relatório de Deadlines ===");
+        if (deadlinesPerdidos.isEmpty()) {
+            System.out.println("Nenhum deadline perdido.");
+            return;
+        }
+        for (String msg : deadlinesPerdidos) {
+            System.out.println(msg);
+        }
     }
 }

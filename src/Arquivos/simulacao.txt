@@ -1,0 +1,5 @@
+tempo_total=120
+
+processo=Processo 1;src/Arquivos/prog1.txt;30;100;0
+processo=Processo 2;src/Arquivos/prog2.txt;30;100;0
+processo=Processo 3;src/Arquivos/prog3.txt;30;100;0
